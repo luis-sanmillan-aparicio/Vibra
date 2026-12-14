@@ -1,230 +1,97 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
-<title>Prueba de vibración</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Prueba háptica iPhone</title>
 <style>
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { background: #0b1226; color: #e8e8f0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
-  body { padding: 14px 14px 40px; max-width: 560px; margin: 0 auto; -webkit-text-size-adjust: 100%; }
-  h1 { font-size: 1.25rem; margin-bottom: 4px; }
-  h2 { font-size: 1rem; margin: 22px 0 8px; color: #a78bfa; }
-  p, li { font-size: .9rem; line-height: 1.4; color: #c9cfe6; }
-  ul { padding-left: 18px; }
-  .info { background: rgba(255,255,255,.06); border-radius: 12px; padding: 10px 12px; margin-top: 10px; font-size: .85rem; line-height: 1.5; }
-  .info b { color: #fff; }
-  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  button {
-    font: inherit; font-weight: 600; color: #fff; background: #3b3f8f; border: 0; border-radius: 12px;
-    padding: 14px 8px; min-height: 52px; -webkit-tap-highlight-color: transparent;
-  }
-  button:active { background: #5a5fd0; }
-  button.wide { grid-column: 1 / -1; }
-  label.opt { display: flex; align-items: center; gap: 10px; padding: 8px 0; font-size: .95rem; }
-  label.opt input { width: 20px; height: 20px; }
-  .row { display: flex; align-items: center; gap: 10px; margin: 8px 0; font-size: .9rem; }
-  .row input[type=range] { flex: 1; }
-  .seg { display: flex; gap: 6px; margin: 6px 0 2px; }
-  .seg label { flex: 1; text-align: center; }
-  .seg input { display: none; }
-  .seg span { display: block; padding: 10px 4px; border-radius: 10px; background: rgba(255,255,255,.08); font-size: .85rem; }
-  .seg input:checked + span { background: #5a5fd0; color: #fff; font-weight: 700; }
-
-  #zone {
-    position: relative; height: 260px; margin-top: 10px; border-radius: 16px; overflow: hidden;
-    background: linear-gradient(#141b33, #0d1226); border: 1px solid rgba(167,139,250,.5);
-    touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
-  }
-  #ruler { position: absolute; left: 0; right: 0; top: 0; height: 100%; }
-  #ruler i { position: absolute; left: 0; right: 0; height: 2px; background: rgba(167,139,250,.5); }
-  #hint { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none;
-          font-size: 1rem; color: rgba(255,255,255,.75); text-align: center; padding: 0 20px; }
-  #count { position: absolute; top: 8px; right: 12px; font-size: 1.6rem; font-weight: 800; color: #fff; pointer-events: none; }
-  #log { margin-top: 10px; background: #060a16; border-radius: 12px; padding: 10px; font: .75rem/1.45 ui-monospace, Menlo, monospace;
-         color: #9fe8b0; min-height: 120px; white-space: pre-wrap; word-break: break-word; }
-
-  /* Interruptor nativo para el golpecito háptico de iPhone: fuera de la vista pero presente en el documento */
-  #swl { position: fixed; left: -120px; top: -120px; width: 60px; height: 40px; opacity: 0; pointer-events: none; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root { color-scheme: dark; }
+  body { background: #0b1226; color: #e8e8f0; font: .95rem/1.45 system-ui, -apple-system, sans-serif; max-width: 560px; margin: 0 auto; padding: 16px 14px 40px; }
+  h1 { font-size: 1.25rem; }
+  h2 { font-size: 1rem; color: #a78bfa; margin: 22px 0 8px; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; }
+  .tap { position: relative; display: block; overflow: hidden; text-align: center; padding: 16px; border-radius: 12px; background: #3b3f8f; font-weight: 600; -webkit-tap-highlight-color: transparent; }
+  .tap input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .01; }
+  #zone { position: relative; height: 280px; overflow: hidden; border-radius: 16px; border: 1px solid #a78bfa; background: #111a35; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  #drag { position: absolute; left: 0; top: 0; transform-origin: 0 0; opacity: .01; touch-action: none; }
+  #zone.ver #drag { opacity: .4; }
+  #hint, #count { position: absolute; pointer-events: none; z-index: 1; }
+  #hint { left: 16px; right: 16px; bottom: 14px; text-align: center; }
+  #count { top: 8px; right: 14px; font-size: 1.8rem; font-weight: 800; }
+  #ua { margin-top: 20px; font-size: .75rem; color: #9aa3c4; word-break: break-word; }
 </style>
 </head>
 <body>
+<h1>Prueba háptica</h1>
 
-<h1>Prueba de vibración</h1>
-<p>Para decidir qué método usar en la rueda del menú. Ábrela desde la web (https), no desde un archivo local.</p>
+<h2>1. Control: toca este interruptor</h2>
+<div class="row"><span>Si esto no vibra, revisa los ajustes del iPhone</span><input type="checkbox" switch></div>
 
-<div class="info" id="info"></div>
+<h2>2. Botón con golpecito</h2>
+<label class="tap">Tócame<input type="checkbox" switch id="btn"></label>
 
-<h2>1 · Toques sueltos</h2>
-<p>Pulsa cada botón y fíjate si notas algo.</p>
-<div class="grid">
-  <button data-vib="10">vibrate 10 ms</button>
-  <button data-vib="25">vibrate 25 ms</button>
-  <button data-vib="50">vibrate 50 ms</button>
-  <button data-vib="100">vibrate 100 ms</button>
-  <button data-vib="pattern" class="wide">vibrate patrón 3 pulsos</button>
-  <button id="btnSwitch" class="wide">iPhone: golpecito del interruptor</button>
-  <button id="btnSound" class="wide">Clic de sonido</button>
-</div>
-
-<h2>2 · Prueba de arrastre (como la rueda)</h2>
-<p>Se dispara un "tic" cada vez que el dedo recorre la distancia elegida.</p>
-
-<label class="opt"><input type="checkbox" id="mVib" checked> Vibración (navigator.vibrate)</label>
-<label class="opt"><input type="checkbox" id="mSw" checked> Interruptor (iPhone)</label>
-<label class="opt"><input type="checkbox" id="mSnd"> Sonido</label>
-
-<div class="row"><span>Duración vibración</span><input type="range" id="dur" min="5" max="120" value="25"><b id="durv">25 ms</b></div>
-<div class="row"><span>Distancia entre tics</span><input type="range" id="step" min="20" max="120" value="60"><b id="stepv">60 px</b></div>
-
-<p style="margin-top:8px">Disparar el tic desde el evento:</p>
-<div class="seg">
-  <label><input type="radio" name="src" value="pointermove" checked><span>pointermove</span></label>
-  <label><input type="radio" name="src" value="touchmove"><span>touchmove</span></label>
-  <label><input type="radio" name="src" value="raf"><span>fotograma</span></label>
-</div>
-
+<h2>3. Arrastre, como la rueda</h2>
 <div id="zone">
-  <div id="ruler"></div>
+  <input type="checkbox" switch id="drag" aria-label="Zona de arrastre">
   <div id="count">0</div>
-  <div id="hint">Arrastra aquí arriba y abajo con el dedo</div>
+  <div id="hint">Apoya el dedo, espera medio segundo y arrastra despacio arriba y abajo</div>
 </div>
+<div class="row"><span>Distancia entre tics: <b id="stepv">60</b> px</span><input type="range" id="step" min="30" max="120" value="60"></div>
+<label class="row"><span>Ver el interruptor oculto</span><input type="checkbox" id="ver"></label>
 
-<h2>Registro</h2>
-<div id="log">(aquí aparecerá lo que ocurra)</div>
-
-<h2>Si no notas nada</h2>
-<ul>
-  <li><b>iPhone:</b> Ajustes › Sonidos y respuesta háptica › activa «Respuesta háptica del sistema».</li>
-  <li><b>Samsung:</b> comprueba que la intensidad de vibración (Ajustes › Sonidos y vibración) no esté a cero y que no esté en modo silencio total. Prueba con duraciones más largas: muchos motores no reproducen pulsos de menos de 20-30 ms.</li>
-  <li>Prueba también en otro navegador (Chrome, Samsung Internet, Safari).</li>
-</ul>
-
-<!-- interruptor nativo (iOS 17.4+ vibra al cambiar) -->
-<label id="swl" aria-hidden="true"><input type="checkbox" switch id="swi"></label>
+<div id="ua"></div>
 
 <script>
 (() => {
   const $ = id => document.getElementById(id);
-  const logEl = $('log');
-  const lines = [];
-  let n = 0;
+  const zone = $('zone'), sw = $('drag'), canVibrate = typeof navigator.vibrate === 'function';
+  let scale = 1, on = false, x = 0, y = 0, travel = 0, n = 0;
 
-  function log(t) {
-    const d = new Date();
-    const hh = d.toTimeString().slice(0, 8) + '.' + String(d.getMilliseconds()).padStart(3, '0');
-    lines.unshift(hh + '  ' + t);
-    lines.length = Math.min(lines.length, 14);
-    logEl.textContent = lines.join('\n');
+  // Coloca el centro del interruptor (ampliado) en el punto (cx, cy) de la zona
+  function place(cx, cy) {
+    sw.style.transform = `translate(${cx - sw.offsetWidth * scale / 2}px, ${cy - sw.offsetHeight * scale / 2}px) scale(${scale})`;
+  }
+  // Lo desplaza para que el dedo quede en el lado actual del pulgar
+  function underFinger() {
+    const shift = sw.offsetWidth * scale * 0.4;
+    place(x + (on ? -shift : shift), y);
+  }
+  function rest() {
+    scale = 1.15 * Math.max(zone.clientWidth / sw.offsetWidth, zone.clientHeight / sw.offsetHeight);
+    place(zone.clientWidth / 2, zone.clientHeight / 2);
+  }
+  function read(e) {
+    const t = e.touches[0], r = zone.getBoundingClientRect();
+    x = t.clientX - r.left; y = t.clientY - r.top;
   }
 
-  // ── Información del dispositivo ──
-  const hasVib = typeof navigator.vibrate === 'function';
-  const swi = $('swi');
-  const swSupported = ('switch' in swi) || /Version\/(1[7-9]|[2-9]\d)/.test(navigator.userAgent) || /OS 1[7-9]|OS [2-9]\d/.test(navigator.userAgent);
-  $('info').innerHTML =
-    '<b>navigator.vibrate:</b> ' + (hasVib ? 'existe' : 'NO existe en este navegador') + '<br>' +
-    '<b>Interruptor (switch) de Safari:</b> ' + (('switch' in swi) ? 'reconocido' : 'no reconocido') + '<br>' +
-    '<b>Contexto seguro (https):</b> ' + (window.isSecureContext ? 'sí' : 'NO') + '<br>' +
-    '<b>Navegador:</b> ' + navigator.userAgent.replace(/\)\s.*/, ')');
+  let lastY = 0;
+  sw.addEventListener('touchstart', e => {
+    read(e); lastY = y; travel = 0; on = sw.checked; underFinger();
+  }, { passive: true });
 
-  // ── Métodos ──
-  function vib(ms) {
-    if (!hasVib) return 'no existe';
-    try { return navigator.vibrate(ms) ? 'true' : 'false (bloqueado)'; } catch (e) { return 'error ' + e.message; }
-  }
-  function sw() {
-    try { $('swl').click(); return 'click'; } catch (e) { return 'error ' + e.message; }
-  }
-  let ac = null;
-  function audio() {
-    try {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (!ac) ac = new AC();
-      if (ac.state === 'suspended') ac.resume();
-      const t = ac.currentTime;
-      const o = ac.createOscillator(), g = ac.createGain();
-      o.type = 'square'; o.frequency.setValueAtTime(1600, t); o.frequency.exponentialRampToValueAtTime(500, t + 0.02);
-      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.35, t + 0.002); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.03);
-      o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + 0.04);
-      return 'ok';
-    } catch (e) { return 'error ' + e.message; }
-  }
-
-  // ── Botones sueltos ──
-  document.querySelectorAll('[data-vib]').forEach(b => b.addEventListener('click', () => {
-    const v = b.dataset.vib === 'pattern' ? [30, 50, 30, 50, 30] : +b.dataset.vib;
-    log('toque · vibrate(' + JSON.stringify(v) + ') → ' + vib(v));
-  }));
-  $('btnSwitch').addEventListener('click', () => log('toque · interruptor → ' + sw()));
-  $('btnSound').addEventListener('click', () => log('toque · sonido → ' + audio()));
-
-  $('dur').addEventListener('input', e => $('durv').textContent = e.target.value + ' ms');
-  $('step').addEventListener('input', e => { $('stepv').textContent = e.target.value + ' px'; drawRuler(); });
-
-  // ── Arrastre ──
-  const zone = $('zone'), ruler = $('ruler');
-  let offset = 0;           // desplazamiento acumulado (px)
-  let lastK = 0;
-  let tracking = false, lastY = 0, pendingY = null;
-  const source = () => document.querySelector('input[name=src]:checked').value;
-  const stepPx = () => +$('step').value;
-
-  function drawRuler() {
-    ruler.innerHTML = '';
-    const s = stepPx(), h = zone.clientHeight;
-    for (let y = -s; y < h + s; y += s) {
-      const i = document.createElement('i');
-      i.style.top = (y + ((offset % s) + s) % s) + 'px';
-      ruler.appendChild(i);
+  sw.addEventListener('touchmove', e => {
+    read(e); travel += Math.abs(y - lastY); lastY = y;
+    if (travel >= +$('step').value) {
+      travel = 0; on = !on;               // cruzar al otro lado = tic en iPhone
+      $('count').textContent = ++n;
+      if (canVibrate) navigator.vibrate(25);
     }
-  }
+    underFinger();
+  }, { passive: true });
 
-  function fire(from) {
-    n++;
-    $('count').textContent = n;
-    const parts = [];
-    if ($('mVib').checked) parts.push('vib=' + vib(+$('dur').value));
-    if ($('mSw').checked) parts.push('sw=' + sw());
-    if ($('mSnd').checked) parts.push('snd=' + audio());
-    log('tic #' + n + ' desde ' + from + ' · ' + (parts.join(' ') || 'sin método'));
-  }
+  sw.addEventListener('touchend', () => setTimeout(rest, 50));
+  sw.addEventListener('touchcancel', () => setTimeout(rest, 50));
 
-  function track(y, from) {
-    if (from !== source()) return;
-    const dy = y - lastY;
-    lastY = y;
-    offset += dy;
-    const k = Math.floor(offset / stepPx());
-    if (k !== lastK) { lastK = k; fire(from); }
-    drawRuler();
-  }
-
-  zone.addEventListener('pointerdown', e => {
-    tracking = true; lastY = e.clientY; $('hint').style.display = 'none';
-    // iOS/Chrome: un primer toque real "activa" la página para vibrar
-    if (source() === 'touchmove') lastY = e.clientY;
-  });
-  zone.addEventListener('pointermove', e => {
-    if (!tracking) return;
-    if (source() === 'raf') { pendingY = e.clientY; return; }
-    track(e.clientY, 'pointermove');
-  });
-  zone.addEventListener('touchstart', e => { if (source() === 'touchmove') lastY = e.touches[0].clientY; }, { passive: true });
-  zone.addEventListener('touchmove', e => { if (tracking) track(e.touches[0].clientY, 'touchmove'); }, { passive: true });
-  const stop = () => { tracking = false; pendingY = null; };
-  zone.addEventListener('pointerup', stop);
-  zone.addEventListener('pointercancel', stop);
-  document.querySelectorAll('input[name=src]').forEach(r => r.addEventListener('change', () => { log('evento elegido: ' + source()); }));
-
-  (function loop() {
-    requestAnimationFrame(loop);
-    if (pendingY !== null && tracking && source() === 'raf') { const y = pendingY; pendingY = null; track(y, 'raf'); }
-  })();
-
-  drawRuler();
-  window.addEventListener('resize', drawRuler);
+  $('btn').addEventListener('change', () => { if (canVibrate) navigator.vibrate(25); });
+  $('step').addEventListener('input', e => $('stepv').textContent = e.target.value);
+  $('ver').addEventListener('change', e => zone.classList.toggle('ver', e.target.checked));
+  $('ua').textContent = navigator.userAgent;
+  rest();
+  addEventListener('resize', rest);
 })();
 </script>
 </body>
 </html>
+
